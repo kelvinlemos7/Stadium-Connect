@@ -20,17 +20,18 @@ public class SeedSetores implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        criar("Norte", null);
+        Setor norte = criar("Norte", null);
+        criar("Norte", norte);
 
         Setor sul = criar("Sul", null);
-        criar("Sul Geral", sul);
+        criar("Sul", sul);
         criar("Sul Visitante", sul);
 
         Setor oeste = criar("Oeste", null);
         criar("Oeste Superior", oeste);
         criar("Lounge", oeste);
         criar("Camarotes", oeste);
-        criarComZonas("Oeste Inferior", oeste);
+        criarComZonas("A/D Oeste Inferior", oeste);
 
         Setor leste = criar("Leste", null);
         criarComZonas("Leste Superior", leste);
