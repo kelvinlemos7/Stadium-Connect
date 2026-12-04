@@ -7,15 +7,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-
-/** Garante que o estádio fictício existe. Não duplica o que você já cadastrou no banco. */
 @Component
 @ConditionalOnProperty(name = "stadium.seed-setores", havingValue = "true", matchIfMissing = true)
 public class SeedSetores implements CommandLineRunner {
 
-    private static final List<String> LADOS = List.of("Norte", "Sul", "Leste", "Oeste");
-    private static final List<String> NIVEIS = List.of("Superior", "Inferior", "Lateral");
-
+    private static final List<String> ZONAS = List.of("Central", "Lateral");
     private final SetorRepository setores;
 
     public SeedSetores(SetorRepository setores) {
@@ -24,14 +20,31 @@ public class SeedSetores implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        for (String lado : LADOS) {
-            Setor pai = setores.findFirstByNome(lado).orElseGet(() -> setores.save(new Setor(lado, null)));
-            for (String nivel : NIVEIS) {
-                String nome = lado + " " + nivel;
-                if (!setores.existsByNome(nome)) {
-                    setores.save(new Setor(nome, pai));
-                }
-            }
+        criar("Norte", null);
+
+        Setor sul = criar("Sul", null);
+        criar("Sul E", sul);
+        criar("Sul G Visitante", sul);
+
+        Setor oeste = criar("Oeste", null);
+        criar("Oeste Superior", oeste);
+        criar("Lounge", oeste);
+        criar("Camarotes", oeste);
+        criarComZonas("Oeste Inferior", oeste);
+
+        Setor leste = criar("Leste", null);
+        criarComZonas("Leste Superior", leste);
+        criarComZonas("Leste Inferior", leste);
+    }
+
+    private Setor criar(String nome, Setor pai) {
+        return setores.findFirstByNome(nome).orElseGet(() -> setores.save(new Setor(nome, pai)));
+    }
+
+    private void criarComZonas(String nome, Setor pai) {
+        Setor setor = criar(nome, pai);
+        for (String zona : ZONAS) {
+            criar(nome + " " + zona, setor);
         }
     }
 }
