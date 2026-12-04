@@ -36,7 +36,7 @@ Nesse caso o app abre em http://localhost:8080.
 ## Como funciona
 
 - Tabelas: `setores` (com `setor_pai_id`, auto-relacionamento) e `sinal` (dBm + `medido_em`). Veja `docs/schema.sql`.
-- Ao subir, `SeedSetores` cria Norte, Sul, Leste e Oeste, cada um com os subsetores Superior, Inferior e Lateral (sem duplicar o que já existe).
+- Ao subir, SeedSetores cria Norte, Sul, Leste e Oeste, com seus subsetores e zonas (Central e Lateral), seguindo a divisão de um estádio real. Não duplica o que já existe.
 - `SimuladorSinal` gera uma medição a cada 5 segundos para cada setor sem subsetores.
 - O status de um setor é a média das medições dos últimos 5 minutos dele e de todos os subsetores:
   - média >= -60 dBm: bom
