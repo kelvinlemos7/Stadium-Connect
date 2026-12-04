@@ -31,7 +31,7 @@ public class SeedSetores implements CommandLineRunner {
         criar("Oeste Superior", oeste);
         criar("Lounge", oeste);
         criar("Camarotes", oeste);
-        criarComZonas("A/D Oeste Inferior", oeste);
+        criarComZonas("Oeste Inferior", oeste);
 
         Setor leste = criar("Leste", null);
         criarComZonas("Leste Superior", leste);
