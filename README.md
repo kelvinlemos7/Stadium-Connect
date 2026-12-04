@@ -1,26 +1,44 @@
 # Stadium Connect
 
-Backend (Java 21 + Spring Boot + MySQL) que mostra, por setor do estádio, onde o Wi-Fi está bom ou ruim.
-Nasceu de um case da Ericsson sobre conectividade em grandes eventos. Os dados são simulados.
+Monitor de conectividade por setor de estádio. Medições de sinal chegam a cada poucos segundos, o backend calcula a qualidade da rede de cada setor e um mapa mostra, em cores, onde a rede está boa ou degradando.
 
-## Rodar
+O projeto não fornece internet, ele monitora a qualidade da rede. Imaginei um estádio com Wi-Fi próprio, e o sistema mede o sinal de cada setor.
 
-Com Docker (sobe MySQL + app):
+> O estádio é fictício e as medições são simuladas por um gerador que eu criei.
+
+<!-- Coloque aqui um print ou GIF do mapa: ![Mapa do estádio](docs/mapa.png) -->
+
+## Stack
+
+Java 21, Spring Boot, JPA/Hibernate, MySQL 8.4 e Docker.
+
+## Como rodar
+
+Crie um arquivo `.env` na raiz do projeto, do lado do `docker-compose.yml`, com as suas senhas (ele não vai pro Git):
+
+    DB_NAME=stadium_connect
+    DB_USER=stadium
+    DB_PASSWORD=escolha-uma-senha
+    DB_ROOT_PASSWORD=escolha-outra-senha
+
+Use só letras e números nas senhas. Depois:
 
     docker compose up --build
 
-Sem Docker (precisa de um MySQL local; o banco `stadium_connect` já deve existir):
+Abra http://localhost:8081 para ver o mapa.
 
-    DB_USER=root DB_PASSWORD=suasenha mvn spring-boot:run
+Sem Docker (precisa de um MySQL local com o banco `stadium_connect` criado). No PowerShell:
 
-Abra http://localhost:8080 para ver o mapa.
+    $env:DB_USER="root"; $env:DB_PASSWORD="suasenha"; mvn spring-boot:run
+
+Nesse caso o app abre em http://localhost:8080.
 
 ## Como funciona
 
 - Tabelas: `setores` (com `setor_pai_id`, auto-relacionamento) e `sinal` (dBm + `medido_em`). Veja `docs/schema.sql`.
-- Ao subir, `SeedSetores` cria Norte/Sul/Leste/Oeste e Superior/Inferior/Lateral de cada um (sem duplicar o que já existe).
-- `SimuladorSinal` gera uma medição falsa a cada 5 s para cada setor sem subsetores.
-- O status de um setor é a média das medições dos últimos 5 minutos dele e dos subsetores:
+- Ao subir, `SeedSetores` cria Norte, Sul, Leste e Oeste, cada um com os subsetores Superior, Inferior e Lateral (sem duplicar o que já existe).
+- `SimuladorSinal` gera uma medição a cada 5 segundos para cada setor sem subsetores.
+- O status de um setor é a média das medições dos últimos 5 minutos dele e de todos os subsetores:
   - média >= -60 dBm: bom
   - média >= -75 dBm: médio
   - abaixo disso: crítico
@@ -30,15 +48,16 @@ Abra http://localhost:8080 para ver o mapa.
 
 | Método | Rota | O que faz |
 |---|---|---|
-| GET | `/api/setores` | Norte, Sul, Leste, Oeste com status |
-| GET | `/api/setores/{id}` | Um setor + subsetores com status |
+| GET | `/api/setores` | Norte, Sul, Leste e Oeste com status |
+| GET | `/api/setores/{id}` | Um setor e seus subsetores com status |
 | GET | `/api/setores/{id}/sinal?limite=20` | Histórico de medições |
 | POST | `/api/sinal` | `{"setorId": 2, "sinal": -58}` registra uma medição |
 
-Configurações (janela, simulador, seed) ficam em `application.properties`.
+Janela de cálculo, simulador e seed ficam em `application.properties`.
 
 ## Próximas versões
 
-- V1.5: tabela `pontos_wifi` entre o setor e a medição (vários APs por setor, agregação)
-- Alertas quando um setor piora
-- Kafka entre o simulador e a API
+- Alertas automáticos quando um setor piora
+- Tabela `pontos_wifi` entre o setor e a medição (vários pontos por setor, com agregação)
+- Eventos em tempo real com Kafka entre o simulador e a API
+- Previsão de congestionamento
