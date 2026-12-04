@@ -23,8 +23,8 @@ public class SeedSetores implements CommandLineRunner {
         criar("Norte", null);
 
         Setor sul = criar("Sul", null);
-        criar("Sul E", sul);
-        criar("Sul G Visitante", sul);
+        criar("Sul", sul);
+        criar("Sul Visitante", sul);
 
         Setor oeste = criar("Oeste", null);
         criar("Oeste Superior", oeste);
@@ -35,6 +35,8 @@ public class SeedSetores implements CommandLineRunner {
         Setor leste = criar("Leste", null);
         criarComZonas("Leste Superior", leste);
         criarComZonas("Leste Inferior", leste);
+        criarComZonas("Leste Inferior Central", leste);
+        criarComZonas("Leste Inferior Lateral", leste);
     }
 
     private Setor criar(String nome, Setor pai) {
