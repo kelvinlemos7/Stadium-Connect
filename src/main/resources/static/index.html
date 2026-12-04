@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadium Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EDEFF1; --card:#FFFFFF; --ink:#16212B; --muted:#56626E; --line:#CBD2D9; --pitch:#2F5D46;
+  --head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+.st-BOM{--c:#17794B;--t:#fff}
+.st-MEDIO{--c:#E0A100;--t:#16212B}
+.st-CRITICO{--c:#C93C3C;--t:#fff}
+.st-SEM_DADOS{--c:#6B7783;--t:#fff}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--body)}
+header,main,footer{max-width:1100px;margin:0 auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:16px}
+h1{font:700 44px/1 var(--head);margin:0 0 6px;letter-spacing:.2px}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;padding-bottom:24px}
+.mapa,.painel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+svg{display:block;width:100%;height:auto}
+.stand{cursor:pointer;outline:none}
+.stand polygon{fill:var(--c);stroke:var(--card);stroke-width:3;transition:fill .6s}
+.stand text{fill:var(--t);text-anchor:middle;pointer-events:none}
+.stand .n{font:700 22px var(--head)}
+.stand .v{font:500 14px var(--body)}
+.stand.sel polygon,.stand:focus-visible polygon{stroke:var(--ink);stroke-width:5}
+.stand:hover polygon{stroke:var(--ink);stroke-width:3}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;padding:0;list-style:none;color:var(--muted);font-size:15px}
+.legenda li{display:flex;align-items:center;gap:8px}
+.legenda i{width:14px;height:14px;border-radius:3px;background:var(--c);display:inline-block}
+.painel h2{font:700 30px/1.1 var(--head);margin:0}
+.painel h3{font:600 20px/1.2 var(--head);margin:18px 0 8px}
+.dica{color:var(--muted);margin:6px 0 12px;font-size:15px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.numero{font:700 40px/1 var(--head);margin:10px 0 0}
+.chip{background:var(--c);color:var(--t);border-radius:999px;padding:2px 12px;font:600 15px var(--body);white-space:nowrap}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 8px;font:inherit;color:inherit;cursor:pointer}
+.row:hover{border-color:var(--ink)}
+.row:focus-visible,.voltar:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row .nome{font:600 20px var(--head)}
+.row .val{color:var(--muted);font-size:15px;text-align:right}
+.row .chip{justify-self:end}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);transition:width .6s}
+.voltar{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:500 15px var(--body);cursor:pointer;margin-bottom:12px;color:var(--ink)}
+.voltar:hover{border-color:var(--ink)}
+.melhor{margin:12px 0 0;padding:10px 12px;border-left:5px solid var(--c);background:var(--paper);border-radius:4px}
+#erro{margin:0 20px 12px;padding:10px 14px;background:#FBE9E9;border:1px solid #C93C3C;border-radius:8px;max-width:1060px}
+#erro[hidden]{display:none}
+footer{padding-bottom:28px;color:var(--muted);font-size:14px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}h1{font-size:36px}}
+@media (prefers-reduced-motion:reduce){.stand polygon,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stadium Connect</h1>
+  <p>Veja onde o Wi-Fi do estádio está bom agora. Toque em um setor para ver os subsetores.</p>
+</header>
+<div id="erro" role="alert" hidden>Não consegui falar com o servidor. Vou tentar de novo em instantes.</div>
+<main class="grid">
+  <section class="mapa" aria-label="Mapa do estádio">
+    <svg viewBox="0 0 640 480" role="group" aria-label="Estádio visto de cima">
+      <rect x="170" y="170" width="300" height="140" rx="4" fill="#2F5D46"/>
+      <g fill="none" stroke="#fff" stroke-width="2" opacity=".75">
+        <rect x="178" y="178" width="284" height="124"/>
+        <line x1="320" y1="178" x2="320" y2="302"/>
+        <circle cx="320" cy="240" r="22"/>
+        <rect x="178" y="212" width="36" height="56"/>
+        <rect x="426" y="212" width="36" height="56"/>
+      </g>
+      <g class="stand st-SEM_DADOS" data-lado="norte" tabindex="0" role="button" aria-label="Norte">
+        <polygon points="130,50 510,50 470,150 170,150"/>
+        <text class="n" x="320" y="96">Norte</text><text class="v" x="320" y="120">sem dados</text>
+      </g>
+      <g class="stand st-SEM_DADOS" data-lado="sul" tabindex="0" role="button" aria-label="Sul">
+        <polygon points="130,430 510,430 470,330 170,330"/>
+        <text class="n" x="320" y="376">Sul</text><text class="v" x="320" y="400">sem dados</text>
+      </g>
+      <g class="stand st-SEM_DADOS" data-lado="oeste" tabindex="0" role="button" aria-label="Oeste">
+        <polygon points="50,110 150,170 150,310 50,370"/>
+        <text class="n" x="100" y="236">Oeste</text><text class="v" x="100" y="258">sem dados</text>
+      </g>
+      <g class="stand st-SEM_DADOS" data-lado="leste" tabindex="0" role="button" aria-label="Leste">
+        <polygon points="590,110 490,170 490,310 590,370"/>
+        <text class="n" x="540" y="236">Leste</text><text class="v" x="540" y="258">sem dados</text>
+      </g>
+    </svg>
+    <ul class="legenda">
+      <li class="st-BOM"><i></i>Bom: acima de -60 dBm</li>
+      <li class="st-MEDIO"><i></i>Médio: até -75 dBm</li>
+      <li class="st-CRITICO"><i></i>Crítico: abaixo de -75 dBm</li>
+      <li class="st-SEM_DADOS"><i></i>Sem medições recentes</li>
+    </ul>
+  </section>
+  <aside class="painel" id="painel" aria-live="polite">Carregando setores...</aside>
+</main>
+<footer>Dados simulados. Atualizado às <span id="hora">--:--:--</span>.</footer>
+
+<script>
+(() => {
+  const API = "/api";
+  const NOMES = { BOM: "Bom", MEDIO: "Médio", CRITICO: "Crítico", SEM_DADOS: "Sem dados" };
+  const painel = document.getElementById("painel");
+  const erro = document.getElementById("erro");
+  const hora = document.getElementById("hora");
+  let trilha = []; // ids do caminho aberto: [Leste, Leste Superior, ...]
+
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") n.className = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    n.append(...kids);
+    return n;
+  };
+
+  const get = async (url) => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  };
+
+  const pct = (dbm) => dbm == null ? 0 : Math.max(0, Math.min(100, Math.round((dbm + 95) / 60 * 100)));
+  const dbmTexto = (v) => v == null ? "sem medições" : v.toFixed(1).replace(".", ",") + " dBm";
+
+  function pintarMapa(raizes) {
+    document.querySelectorAll(".stand").forEach((g) => {
+      const r = raizes.find((x) => x.nome.toLowerCase() === g.dataset.lado);
+      if (!r) { g.setAttribute("class", "stand st-SEM_DADOS"); g.dataset.id = ""; return; }
+      g.dataset.id = r.id;
+      g.setAttribute("class", "stand st-" + r.status + (trilha[0] === r.id ? " sel" : ""));
+      g.querySelector(".v").textContent = r.mediaDbm == null ? "sem dados" : Math.round(r.mediaDbm) + " dBm";
+      g.setAttribute("aria-label", r.nome + ": " + NOMES[r.status]);
+    });
+  }
+
+  function linha(s, aoClicar) {
+    return el("button", { class: "row st-" + s.status, type: "button", onclick: aoClicar },
+      el("span", { class: "nome" }, s.nome),
+      el("span", { class: "chip" }, NOMES[s.status]),
+      el("span", { class: "val" }, dbmTexto(s.mediaDbm)),
+      el("span", { class: "bar", "aria-hidden": "true" }, el("i", { style: "width:" + pct(s.mediaDbm) + "%" })));
+  }
+
+  function abrir(id) { trilha.push(id); atualizar(); }
+
+  function painelGeral(raizes) {
+    const ordenadas = [...raizes].sort((a, b) => (b.mediaDbm ?? -999) - (a.mediaDbm ?? -999));
+    painel.replaceChildren(
+      el("h2", {}, "Visão geral"),
+      el("p", { class: "dica" }, "Do melhor para o pior sinal agora."),
+      ...ordenadas.map((s) => linha(s, () => { trilha = []; abrir(s.id); })));
+  }
+
+  function painelDetalhe(d) {
+    const s = d.setor;
+    const comSinal = d.filhos.filter((f) => f.mediaDbm != null);
+    const melhor = comSinal.length ? comSinal.reduce((a, b) => (b.mediaDbm > a.mediaDbm ? b : a)) : null;
+    const nodes = [
+      el("button", { class: "voltar", type: "button", onclick: () => { trilha.pop(); atualizar(); } }, "Voltar"),
+      el("div", { class: "topo st-" + s.status }, el("h2", {}, s.nome), el("span", { class: "chip" }, NOMES[s.status])),
+      el("p", { class: "numero" }, dbmTexto(s.mediaDbm)),
+      el("p", { class: "dica" }, s.medicoes + " medições recentes")
+    ];
+    if (d.filhos.length) {
+      nodes.push(el("h3", {}, "Dentro de " + s.nome));
+      d.filhos.forEach((f) => nodes.push(linha(f, () => abrir(f.id))));
+      if (melhor) {
+        nodes.push(el("p", { class: "melhor st-" + melhor.status }, "Melhor sinal agora: " + melhor.nome + ", " + dbmTexto(melhor.mediaDbm) + "."));
+      }
+    } else {
+      nodes.push(el("p", { class: "dica" }, "Este setor não tem subsetores."));
+    }
+    painel.replaceChildren(...nodes);
+  }
+
+  async function atualizar() {
+    try {
+      const raizes = await get(API + "/setores");
+      pintarMapa(raizes);
+      const id = trilha[trilha.length - 1];
+      if (id == null) painelGeral(raizes);
+      else painelDetalhe(await get(API + "/setores/" + id));
+      erro.hidden = true;
+      hora.textContent = new Date().toLocaleTimeString("pt-BR");
+    } catch (e) {
+      erro.hidden = false;
+    }
+  }
+
+  document.querySelectorAll(".stand").forEach((g) => {
+    const abrirLado = () => { if (g.dataset.id) { trilha = [Number(g.dataset.id)]; atualizar(); } };
+    g.addEventListener("click", abrirLado);
+    g.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirLado(); }
+    });
+  });
+
+  atualizar();
+  setInterval(atualizar, 5000);
+})();
+</script>
+</body>
+</html>
