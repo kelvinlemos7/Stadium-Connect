@@ -24,4 +24,8 @@ public interface SinalRepository extends JpaRepository<Sinal, Long> {
     @Modifying
     @Query("delete from Sinal s where s.medidoEm < :limite")
     void apagarAntesDe(@Param("limite") LocalDateTime limite);
+
+    @Modifying
+    @Query("delete from Sinal s where s.setor.id in :ids")
+    void apagarPorSetores(@Param("ids") Collection<Long> ids);
 }
