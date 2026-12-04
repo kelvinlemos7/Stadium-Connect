@@ -37,6 +37,7 @@ public class SeedSetores implements CommandLineRunner {
 
         Setor sul = criar("Sul", null);
         criar("Sul", sul);
+        criar("Sul", sul);
         criar("Sul Visitante", sul);
 
         Setor oeste = criar("Oeste", null);
